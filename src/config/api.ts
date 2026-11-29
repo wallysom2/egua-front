@@ -1,3 +1,5 @@
+import { createClient } from '@/lib/supabase/client';
+
 /**
  * Configurações da API
  * Centralizadas para facilitar mudanças futuras
@@ -28,8 +30,11 @@ export const apiRequest = async (
   endpoint: string, 
   options: RequestInit = {}
 ) => {
-  const token = localStorage.getItem('token');
-  
+  const {
+    data: { session },
+  } = await createClient().auth.getSession();
+  const token = session?.access_token;
+
   return fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     headers: {
